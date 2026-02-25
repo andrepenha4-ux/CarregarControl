@@ -1,0 +1,1036 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ChargeTrack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080c14;
+  --surface:#0e1520;
+  --surface2:#141e2e;
+  --border:rgba(255,255,255,.07);
+  --border2:rgba(255,255,255,.12);
+  --txt:#eef2ff;
+  --muted:#6b7a99;
+  --ok:#34d399;
+  --ok-bg:rgba(52,211,153,.1);
+  --ok-border:rgba(52,211,153,.25);
+  --warn:#fbbf24;
+  --warn-bg:rgba(251,191,36,.1);
+  --warn-border:rgba(251,191,36,.25);
+  --bad:#f87171;
+  --bad-bg:rgba(248,113,113,.1);
+  --bad-border:rgba(248,113,113,.3);
+  --blue:#60a5fa;
+  --blue-bg:rgba(96,165,250,.12);
+  --nav-h:64px;
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overscroll-behavior:none}
+body{
+  font-family:'Syne',sans-serif;
+  background:var(--bg);
+  color:var(--txt);
+  display:flex;
+  flex-direction:column;
+  max-width:480px;
+  margin:0 auto;
+  min-height:100dvh;
+  position:relative;
+}
+
+/* ── HEADER ── */
+.header{
+  padding:20px 20px 0;
+  background:var(--bg);
+  position:sticky;top:0;z-index:10;
+  backdrop-filter:blur(20px);
+}
+.header-top{
+  display:flex;align-items:center;justify-content:space-between;
+}
+.logo{
+  display:flex;align-items:center;gap:8px;
+}
+.logo-icon{
+  width:32px;height:32px;background:linear-gradient(135deg,#60a5fa,#34d399);
+  border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-size:16px;
+}
+.logo-name{
+  font-weight:900;font-size:20px;letter-spacing:-0.5px;
+}
+.clock-badge{
+  font-family:'Space Mono',monospace;
+  font-size:12px;color:var(--muted);
+  background:var(--surface);
+  border:1px solid var(--border);
+  padding:6px 10px;border-radius:999px;
+}
+
+/* ── TABS ── */
+.tabs{
+  display:flex;gap:4px;
+  margin:16px 0 0;
+  padding:4px;
+  background:var(--surface);
+  border-radius:14px;
+  border:1px solid var(--border);
+}
+.tab{
+  flex:1;padding:9px 4px;border-radius:10px;border:none;
+  background:transparent;color:var(--muted);
+  font-family:'Syne',sans-serif;font-weight:700;font-size:13px;
+  cursor:pointer;transition:.18s;display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.tab.active{background:var(--surface2);color:var(--txt);box-shadow:0 2px 8px rgba(0,0,0,.3);}
+.tab-badge{
+  background:var(--bad);color:#fff;border-radius:999px;
+  padding:1px 6px;font-size:10px;font-weight:900;min-width:18px;text-align:center;
+  display:none;
+}
+.tab-badge.show{display:inline-block;}
+
+/* ── MAIN CONTENT ── */
+.page{display:none;flex:1;overflow-y:auto;padding:16px 16px calc(var(--nav-h) + var(--safe-bottom) + 12px);}
+.page.active{display:block;}
+
+/* ── SUMMARY CARDS ── */
+.summary{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;
+}
+.sumcard{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;padding:14px;
+}
+.sumcard .label{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.sumcard .value{font-size:28px;font-weight:900;line-height:1.1;margin-top:4px;}
+.sumcard .sublabel{font-size:11px;color:var(--muted);margin-top:2px;}
+.sumcard.alert{border-color:var(--bad-border);background:var(--bad-bg);}
+.sumcard.alert .value{color:var(--bad);}
+
+/* ── SECTION TITLE ── */
+.section-title{
+  font-size:11px;font-weight:900;text-transform:uppercase;
+  letter-spacing:1px;color:var(--muted);margin:20px 0 10px;
+}
+
+/* ── ALERT BANNER ── */
+.alert-banner{
+  background:var(--bad-bg);border:1px solid var(--bad-border);
+  border-radius:16px;padding:14px 16px;
+  display:flex;align-items:center;gap:10px;margin-bottom:12px;
+  animation:pulse-border 2s ease-in-out infinite;
+}
+@keyframes pulse-border{
+  0%,100%{border-color:rgba(248,113,113,.3);}
+  50%{border-color:rgba(248,113,113,.7);}
+}
+.alert-dot{width:8px;height:8px;border-radius:50%;background:var(--bad);flex-shrink:0;animation:blink 1.4s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+.alert-text{font-size:13px;color:var(--bad);font-weight:700;}
+
+/* ── DEVICE CARD ── */
+.dev-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:18px;padding:14px;margin-bottom:10px;
+  transition:.2s;
+}
+.dev-card.bad{border-color:var(--bad-border);background:linear-gradient(135deg,var(--bad-bg),var(--surface));}
+.dev-card.warn{border-color:var(--warn-border);}
+.dev-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+.dev-name{font-weight:900;font-size:16px;line-height:1.2;}
+.dev-meta{font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5;}
+.badge{
+  padding:5px 10px;border-radius:999px;font-size:11px;font-weight:900;
+  border:1px solid;flex-shrink:0;white-space:nowrap;
+}
+.badge.ok{color:var(--ok);border-color:var(--ok-border);background:var(--ok-bg);}
+.badge.warn{color:var(--warn);border-color:var(--warn-border);background:var(--warn-bg);}
+.badge.bad{color:var(--bad);border-color:var(--bad-border);background:var(--bad-bg);}
+.dev-actions{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;}
+.btn{
+  border:1px solid var(--border2);background:var(--surface2);color:var(--txt);
+  padding:9px 14px;border-radius:12px;cursor:pointer;
+  font-family:'Syne',sans-serif;font-weight:700;font-size:13px;
+  transition:.15s;display:inline-flex;align-items:center;gap:6px;
+}
+.btn:active{transform:scale(.96);}
+.btn.primary{background:var(--ok-bg);border-color:var(--ok-border);color:var(--ok);}
+.btn.danger{background:var(--bad-bg);border-color:var(--bad-border);color:var(--bad);}
+.btn.full{width:100%;justify-content:center;}
+.btn.ghost{background:transparent;border-color:var(--border);}
+.btn.blue-btn{background:var(--blue-bg);border-color:rgba(96,165,250,.3);color:var(--blue);}
+
+/* ── ADD DEVICE ── */
+.field{margin-bottom:12px;}
+.field label{display:block;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:6px;}
+.input{
+  width:100%;background:var(--bg);border:1px solid var(--border2);
+  color:var(--txt);padding:12px 14px;border-radius:14px;
+  font-family:'Syne',sans-serif;font-size:15px;font-weight:700;
+  outline:none;transition:.2s;
+}
+.input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(96,165,250,.15);}
+.row{display:flex;gap:8px;align-items:flex-end;}
+.row .input{flex:1;}
+.hint{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.3}
+.small-note{font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);}
+
+/* ── HISTORY ── */
+.hist-item{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;background:var(--surface);
+  border:1px solid var(--border);border-radius:12px;margin-bottom:6px;
+  font-family:'Space Mono',monospace;font-size:12px;color:var(--muted);
+}
+.hist-item .idx{color:var(--muted);margin-right:8px;}
+.hist-item .dt{color:var(--txt);}
+.hist-item .age{color:var(--muted);font-size:11px;}
+details.dev-hist{
+  margin-top:10px;border:1px solid var(--border);border-radius:12px;overflow:hidden;
+}
+details.dev-hist summary{
+  padding:10px 14px;cursor:pointer;font-size:12px;font-weight:700;
+  color:var(--muted);background:var(--bg);user-select:none;
+}
+details.dev-hist summary:hover{color:var(--txt);}
+details.dev-hist .hist-inner{padding:10px 10px 6px;}
+
+/* ── ALL DEVICES PAGE ── */
+.all-search{
+  display:flex;gap:8px;margin-bottom:14px;align-items:center;
+}
+.all-search .input{flex:1;}
+.sort-btn{
+  border:1px solid var(--border2);background:var(--surface);color:var(--muted);
+  padding:12px 14px;border-radius:14px;cursor:pointer;
+  font-family:'Syne',sans-serif;font-weight:700;font-size:12px;
+  white-space:nowrap;transition:.15s;
+}
+.sort-btn:active{transform:scale(.96);}
+
+/* ── SETTINGS PAGE ── */
+.settings-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:18px;padding:16px;margin-bottom:12px;
+}
+.settings-card h3{margin:0 0 14px;font-size:14px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+.setting-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 0;border-bottom:1px solid var(--border);
+}
+.setting-row:last-child{border-bottom:none;}
+.setting-label{font-size:14px;font-weight:700;}
+.setting-sub{font-size:11px;color:var(--muted);}
+.setting-value{font-family:'Space Mono',monospace;font-size:14px;color:var(--blue);}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:480px;
+  background:rgba(8,12,20,.92);backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);
+  padding:8px 16px calc(var(--safe-bottom) + 8px);
+  display:flex;
+  z-index:20;
+}
+.nav-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:6px 4px;border:none;background:transparent;cursor:pointer;
+  color:var(--muted);font-family:'Syne',sans-serif;font-size:10px;font-weight:700;
+  transition:.15s;border-radius:12px;position:relative;
+}
+.nav-btn.active{color:var(--txt);}
+.nav-btn svg{width:22px;height:22px;}
+.nav-btn .nb{
+  position:absolute;top:2px;right:calc(50% - 18px);
+  background:var(--bad);color:#fff;border-radius:999px;
+  padding:1px 5px;font-size:9px;font-weight:900;min-width:16px;text-align:center;
+  display:none;
+}
+.nav-btn .nb.show{display:block;}
+.nav-active-pill{
+  position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  width:20px;height:3px;background:var(--txt);border-radius:999px;
+  opacity:0;transition:.18s;
+}
+.nav-btn.active .nav-active-pill{opacity:1;}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;left:50%;bottom:calc(var(--nav-h) + var(--safe-bottom) + 16px);
+  transform:translateX(-50%) translateY(12px);opacity:0;pointer-events:none;
+  background:var(--surface2);border:1px solid var(--border2);
+  color:var(--txt);padding:10px 18px;border-radius:999px;font-weight:700;font-size:13px;
+  transition:.2s ease;z-index:100;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.4);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── EMPTY ── */
+.empty-state{
+  text-align:center;padding:48px 20px;color:var(--muted);
+}
+.empty-state .icon{font-size:48px;margin-bottom:12px;}
+.empty-state .msg{font-size:16px;font-weight:700;}
+.empty-state .sub{font-size:13px;margin-top:6px;}
+
+/* ── FAB ── */
+.fab{
+  position:fixed;right:20px;
+  bottom:calc(var(--nav-h) + var(--safe-bottom) + 16px);
+  width:52px;height:52px;
+  background:linear-gradient(135deg,#60a5fa,#34d399);
+  border-radius:50%;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 24px rgba(52,211,153,.3);
+  font-size:24px;font-weight:900;color:#fff;
+  transition:.2s;z-index:15;
+}
+.fab:active{transform:scale(.92);}
+.fab.hidden{display:none;}
+
+/* ── MODAL ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);
+  z-index:50;display:flex;align-items:flex-end;justify-content:center;
+  opacity:0;pointer-events:none;transition:.2s;
+}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:24px 24px 0 0;padding:20px 20px calc(var(--safe-bottom) + 20px);
+  width:100%;max-width:480px;
+  transform:translateY(100%);transition:.25s cubic-bezier(.4,0,.2,1);
+}
+.modal-overlay.open .modal{transform:translateY(0);}
+.modal-handle{width:40px;height:4px;background:var(--border2);border-radius:999px;margin:0 auto 20px;}
+.modal-title{font-size:18px;font-weight:900;margin-bottom:16px;}
+.modal-sub{margin:-10px 0 14px;color:var(--muted);font-size:13px;font-weight:700;line-height:1.3}
+
+/* scrollbar */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+
+/* chip filters */
+.chips{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px;}
+.chips::-webkit-scrollbar{display:none;}
+.chip{
+  flex-shrink:0;padding:7px 14px;border-radius:999px;
+  border:1px solid var(--border);background:var(--surface);
+  font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--muted);
+  cursor:pointer;transition:.15s;
+}
+.chip.active{background:var(--surface2);color:var(--txt);border-color:var(--border2);}
+
+/* progress bar */
+.dev-progress{margin-top:10px;}
+.progress-bar{height:4px;background:var(--border);border-radius:999px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:999px;transition:width .4s ease;}
+.progress-fill.ok{background:var(--ok);}
+.progress-fill.warn{background:var(--warn);}
+.progress-fill.bad{background:var(--bad);}
+.progress-label{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:4px;font-family:'Space Mono',monospace;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="logo">
+      <div class="logo-icon">🔋</div>
+      <div class="logo-name">ChargeTrack</div>
+    </div>
+    <div class="clock-badge" id="clock">--:--:--</div>
+  </div>
+  <div class="tabs" style="margin-bottom:12px;">
+    <button class="tab active" data-page="home" onclick="switchPage('home',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+      Início
+      <span class="tab-badge" id="tabBadge"></span>
+    </button>
+    <button class="tab" data-page="all" onclick="switchPage('all',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      Todos
+    </button>
+    <button class="tab" data-page="settings" onclick="switchPage('settings',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Config
+    </button>
+  </div>
+</div>
+
+<!-- HOME PAGE -->
+<div id="page-home" class="page active">
+  <div class="summary">
+    <div class="sumcard">
+      <div class="label">Total</div>
+      <div class="value" id="kTotal">0</div>
+      <div class="sublabel">celulares</div>
+    </div>
+    <div class="sumcard alert" id="alertCard">
+      <div class="label">Atrasados</div>
+      <div class="value" id="kNeed">0</div>
+      <div class="sublabel">precisam carregar</div>
+    </div>
+  </div>
+
+  <div id="alertBanner" class="alert-banner" style="display:none;">
+    <div class="alert-dot"></div>
+    <div class="alert-text" id="alertBannerText">Celulares precisam ser carregados!</div>
+  </div>
+
+  <div id="needSection"></div>
+
+  <div class="empty-state" id="homeEmpty" style="display:none;">
+    <div class="icon">🎉</div>
+    <div class="msg">Tudo em dia!</div>
+    <div class="sub">Nenhum celular precisa carregar agora.</div>
+  </div>
+
+  <div class="empty-state" id="noDevices" style="display:none;">
+    <div class="icon">📱</div>
+    <div class="msg">Nenhum celular ainda</div>
+    <div class="sub">Toque no + para adicionar seu primeiro celular.</div>
+  </div>
+</div>
+
+<!-- ALL PAGE -->
+<div id="page-all" class="page">
+  <div class="all-search">
+    <input id="searchInput" class="input" type="text" placeholder="Buscar celular..." autocomplete="off" oninput="render()">
+    <button class="sort-btn" id="sortBtn" onclick="cycleSort()">↕ Ordenar</button>
+  </div>
+  <div class="chips" id="filterChips">
+    <div class="chip active" data-filter="all" onclick="setFilter('all',this)">Todos</div>
+    <div class="chip" data-filter="bad" onclick="setFilter('bad',this)">⚠️ Atrasados</div>
+    <div class="chip" data-filter="warn" onclick="setFilter('warn',this)">🟡 Quase</div>
+    <div class="chip" data-filter="ok" onclick="setFilter('ok',this)">✅ OK</div>
+  </div>
+  <div id="allList"></div>
+  <div class="empty-state" id="allEmpty" style="display:none;">
+    <div class="icon">🔍</div>
+    <div class="msg">Nada encontrado</div>
+    <div class="sub">Tente outro filtro ou busca.</div>
+  </div>
+</div>
+
+<!-- SETTINGS PAGE -->
+<div id="page-settings" class="page">
+  <div class="settings-card">
+    <h3>Intervalo padrão</h3>
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">Dias para alertar</div>
+        <div class="setting-sub">Cada celular pode ter seu próprio intervalo</div>
+      </div>
+      <div class="setting-value" id="limitDisplay">2d</div>
+    </div>
+    <div class="row" style="margin-top:12px;">
+      <input id="inpLimit" class="input" type="number" min="1" max="60" value="2">
+      <button class="btn blue-btn" onclick="applyLimit()">Aplicar</button>
+    </div>
+    <div class="hint">Dica: ao cadastrar, você pode definir <b>quantos dias</b> aquele celular aguenta sem carregar.</div>
+  </div>
+
+  <div class="settings-card">
+    <h3>Dados</h3>
+    <div style="display:grid;gap:8px;">
+      <button class="btn full" onclick="exportData()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Exportar backup
+      </button>
+      <button class="btn full" onclick="document.getElementById('inpImport').click()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Importar backup
+      </button>
+      <input id="inpImport" type="file" accept="application/json" hidden onchange="importData(event)">
+      <button class="btn full danger" onclick="resetAll()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+        Zerar tudo
+      </button>
+    </div>
+  </div>
+
+  <div class="settings-card">
+    <h3>Informações</h3>
+    <div class="setting-row">
+      <div><div class="setting-label">Versão</div></div>
+      <div class="setting-value">2.1</div>
+    </div>
+    <div class="setting-row">
+      <div><div class="setting-label">Total salvo</div><div class="setting-sub">Dados no dispositivo</div></div>
+      <div class="setting-value" id="kSaved">—</div>
+    </div>
+  </div>
+</div>
+
+<!-- FAB -->
+<button class="fab" id="fab" onclick="openAddModal()">+</button>
+
+<!-- ADD MODAL -->
+<div class="modal-overlay" id="addModal" onclick="closeOnOverlay(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Adicionar celular</div>
+    <div class="modal-sub">Cadastre o nome e o intervalo (em dias) para alertar.</div>
+
+    <div class="field">
+      <label>Nome / apelido</label>
+      <input id="inpName" class="input" type="text" placeholder="Ex: iPhone da mãe" autocomplete="off" maxlength="40">
+    </div>
+
+    <div class="row">
+      <div style="flex:1">
+        <div class="field" style="margin:0">
+          <label>Intervalo (dias)</label>
+          <input id="inpDevDays" class="input" type="number" min="1" max="60" value="2" inputmode="numeric">
+          <div class="hint"><span class="small-note">Se vazio, usa o padrão da Config.</span></div>
+        </div>
+      </div>
+      <div style="flex:1">
+        <div class="field" style="margin:0">
+          <label>Última carga (opcional)</label>
+          <input id="inpDevLast" class="input" type="date">
+          <div class="hint"><span class="small-note">Se deixar vazio, fica “Sem registro”.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn primary full" onclick="addDevice()" style="margin-top:12px;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Adicionar
+    </button>
+    <button class="btn full ghost" onclick="closeAddModal()" style="margin-top:8px;">Cancelar</button>
+  </div>
+</div>
+
+<!-- DATE MODAL -->
+<div class="modal-overlay" id="dateModal" onclick="closeDateOnOverlay(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Registrar carga</div>
+    <div class="modal-sub" id="dateModalSub">—</div>
+
+    <div class="row">
+      <div style="flex:1">
+        <div class="field" style="margin:0">
+          <label>Data</label>
+          <input id="inpChargeDate" class="input" type="date">
+        </div>
+      </div>
+      <div style="flex:1">
+        <div class="field" style="margin:0">
+          <label>Hora</label>
+          <input id="inpChargeTime" class="input" type="time" step="60">
+        </div>
+      </div>
+    </div>
+
+    <button class="btn primary full" onclick="applyChargeDate()" style="margin-top:12px;">
+      ✅ Salvar registro
+    </button>
+    <button class="btn full ghost" onclick="closeDateModal()" style="margin-top:8px;">Cancelar</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+const SK = "chargetrack_v2_devices";
+const SETK = "chargetrack_v2_settings";
+const $ = id => document.getElementById(id);
+
+let devices = [];
+let settings = { defaultLimitDays: 2, sortMode: "needsFirst" };
+let activeFilter = "all";
+let currentPage = "home";
+
+// date modal state
+let dateTargetId = null;
+
+const now = () => Date.now();
+const daysMs = d => d * 86400000;
+
+function uid(){ return Math.random().toString(16).slice(2)+"-"+Date.now().toString(16); }
+
+function fmtDT(ts){
+  if(!ts) return "—";
+  const d = new Date(ts);
+  const dd = String(d.getDate()).padStart(2,"0");
+  const mm = String(d.getMonth()+1).padStart(2,"0");
+  const yy = d.getFullYear();
+  const hh = String(d.getHours()).padStart(2,"0");
+  const mi = String(d.getMinutes()).padStart(2,"0");
+  return `${dd}/${mm}/${yy} ${hh}:${mi}`;
+}
+
+function humanAge(ms){
+  if(!isFinite(ms)||ms<0) return "—";
+  const m = Math.floor(ms/60000);
+  const days = Math.floor(m/1440);
+  const hrs = Math.floor((m-days*1440)/60);
+  const mins = m%60;
+  if(days>0) return `${days}d ${hrs}h`;
+  if(hrs>0) return `${hrs}h ${mins}m`;
+  return `${mins}m`;
+}
+
+function safeInt(v, def){
+  const n = parseInt(String(v ?? "").trim(), 10);
+  return (isFinite(n) ? n : def);
+}
+
+function devLimitDays(dev){
+  const d = safeInt(dev.limitDays, null);
+  if(d && d>=1 && d<=60) return d;
+  return safeInt(settings.defaultLimitDays, 2);
+}
+
+function status(dev){
+  const limitDays = devLimitDays(dev);
+  const limit = daysMs(limitDays);
+  if(!dev.lastChargeAt) return {lvl:"bad",label:"Sem registro",age:Infinity,pct:100,limitDays};
+  const age = now()-dev.lastChargeAt;
+  const pct = Math.min(100, Math.round(age/limit*100));
+  if(age>limit) return {lvl:"bad",label:"Atrasado",age,pct,limitDays};
+  if(age>=limit*0.8) return {lvl:"warn",label:"Quase",age,pct,limitDays};
+  return {lvl:"ok",label:"OK",age,pct,limitDays};
+}
+
+function toast(msg){
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=>t.classList.remove("show"),1400);
+}
+
+function migrate(){
+  // migrate old settings.limitDays -> settings.defaultLimitDays
+  if(settings && typeof settings.limitDays !== "undefined" && typeof settings.defaultLimitDays === "undefined"){
+    settings.defaultLimitDays = safeInt(settings.limitDays, 2);
+    delete settings.limitDays;
+  }
+  // ensure sanity
+  settings.defaultLimitDays = Math.min(60, Math.max(1, safeInt(settings.defaultLimitDays, 2)));
+  settings.sortMode = settings.sortMode || "needsFirst";
+
+  // migrate devices: ensure arrays, limitDays optional
+  devices = (devices || []).map(d => {
+    const nd = Object.assign({id:uid(), name:"(sem nome)", createdAt:now(), lastChargeAt:null, hist:[]}, d);
+    if(!Array.isArray(nd.hist)) nd.hist = [];
+    if(nd.limitDays != null){
+      const v = safeInt(nd.limitDays, null);
+      nd.limitDays = (v && v>=1 && v<=60) ? v : null;
+    }
+    return nd;
+  });
+}
+
+function load(){
+  try{ devices = JSON.parse(localStorage.getItem(SK)||"[]"); }catch{ devices=[]; }
+  try{ settings = Object.assign(settings, JSON.parse(localStorage.getItem(SETK)||"{}")); }catch{}
+  migrate();
+
+  $("inpLimit").value = settings.defaultLimitDays || 2;
+  $("inpDevDays").value = settings.defaultLimitDays || 2;
+
+  // default date = today (optional field)
+  const today = new Date().toISOString().slice(0,10);
+  $("inpDevLast").value = "";
+
+  render();
+}
+
+function save(){
+  localStorage.setItem(SK, JSON.stringify(devices));
+  localStorage.setItem(SETK, JSON.stringify(settings));
+  const t = new Date().toLocaleTimeString("pt-BR");
+  $("kSaved").textContent = t;
+}
+
+function sortList(list){
+  const arr = [...list];
+  const mode = settings.sortMode||"needsFirst";
+  if(mode==="name") return arr.sort((a,b)=>(a.name||"").localeCompare(b.name||"","pt-BR"));
+  if(mode==="recent") return arr.sort((a,b)=>(b.lastChargeAt||0)-(a.lastChargeAt||0));
+  const r = l => l==="bad"?0:l==="warn"?1:2;
+  return arr.sort((a,b)=>{
+    const sa=status(a),sb=status(b);
+    if(r(sa.lvl)!==r(sb.lvl)) return r(sa.lvl)-r(sb.lvl);
+    return (sb.age||0)-(sa.age||0);
+  });
+}
+
+function escHtml(s){
+  return String(s ?? "")
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#039;");
+}
+
+function fmtDue(dev){
+  const st = status(dev);
+  if(!dev.lastChargeAt) return "Próximo: —";
+  const due = dev.lastChargeAt + daysMs(st.limitDays);
+  return "Próximo: " + fmtDT(due);
+}
+
+function devCardHTML(dev){
+  const st = status(dev);
+  const last = dev.lastChargeAt ? fmtDT(dev.lastChargeAt) : "—";
+  const age = dev.lastChargeAt ? humanAge(st.age) : "—";
+  const hist = (dev.hist||[]).slice(0,15);
+  const pctW = Math.min(100, st.pct);
+  const limitDays = st.limitDays;
+
+  const card = document.createElement("div");
+  card.className = `dev-card ${st.lvl}`;
+  card.dataset.id = dev.id;
+
+  const perTxt = dev.limitDays ? ` • Intervalo: ${limitDays}d` : ` • Padrão: ${limitDays}d`;
+
+  card.innerHTML = `
+    <div class="dev-card-top">
+      <div style="min-width:0;flex:1;">
+        <div class="dev-name" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(dev.name)}</div>
+        <div class="dev-meta">
+          Último: ${last}<br>
+          Há ${age}${perTxt}<br>
+          ${fmtDue(dev)}
+        </div>
+      </div>
+      <span class="badge ${st.lvl}">${st.label.toUpperCase()}</span>
+    </div>
+
+    <div class="dev-progress">
+      <div class="progress-bar"><div class="progress-fill ${st.lvl}" style="width:${pctW}%"></div></div>
+      <div class="progress-label"><span>0</span><span>${pctW}% de ${limitDays}d</span><span>${limitDays}d</span></div>
+    </div>
+
+    <div class="dev-actions">
+      <button class="btn primary" data-a="now">⚡ Carregou agora</button>
+      <button class="btn" data-a="date">📅 Data manual</button>
+      <button class="btn ghost" data-a="edit">✏️ Editar</button>
+      <button class="btn danger" data-a="del">🗑️</button>
+    </div>
+
+    ${hist.length>0?`
+    <details class="dev-hist">
+      <summary>Histórico (${hist.length})</summary>
+      <div class="hist-inner">
+        ${hist.map((ts,i)=>`<div class="hist-item"><span><span class="idx">${i+1}.</span><span class="dt">${fmtDT(ts)}</span></span><span class="age">${humanAge(now()-ts)} atrás</span></div>`).join("")}
+        <button class="btn ghost" data-a="clr" style="margin-top:4px;width:100%;justify-content:center;font-size:12px;">Limpar histórico</button>
+      </div>
+    </details>`:""}
+  `;
+
+  card.addEventListener("click", e=>{
+    const b = e.target.closest("[data-a]");
+    if(!b) return;
+    const a = b.getAttribute("data-a");
+    if(a==="now") markNow(dev.id);
+    if(a==="date") openDateModal(dev.id);
+    if(a==="edit") editDevice(dev.id);
+    if(a==="del") delDevice(dev.id);
+    if(a==="clr") clearHist(dev.id);
+  });
+
+  return card;
+}
+
+function render(){
+  const sorted = sortList(devices);
+  const bad = sorted.filter(d=>status(d).lvl==="bad");
+  const need = bad.length;
+
+  $("kTotal").textContent = devices.length;
+  $("kNeed").textContent = need;
+
+  // tab badge
+  const tb = $("tabBadge");
+  tb.textContent = need;
+  tb.className = "tab-badge"+(need>0?" show":"");
+
+  // alert card color
+  const ac = $("alertCard");
+  ac.className = "sumcard"+(need>0?" alert":"");
+
+  // alert banner
+  const ab = $("alertBanner");
+  if(need>0){
+    ab.style.display="flex";
+    $("alertBannerText").textContent = `${need} celular${need>1?"es":""} precisa${need>1?"m":""} ser carregado${need>1?"s":""}!`;
+  }else{ ab.style.display="none"; }
+
+  // HOME
+  const needSection = $("needSection");
+  needSection.innerHTML="";
+  if(devices.length===0){
+    $("homeEmpty").style.display="none";
+    $("noDevices").style.display="block";
+  }else if(need===0){
+    $("homeEmpty").style.display="block";
+    $("noDevices").style.display="none";
+  }else{
+    $("homeEmpty").style.display="none";
+    $("noDevices").style.display="none";
+    const title = document.createElement("div");
+    title.className="section-title";
+    title.textContent="⚠️ Precisam carregar";
+    needSection.appendChild(title);
+    bad.forEach(d=>needSection.appendChild(devCardHTML(d)));
+  }
+
+  // ALL
+  const q = ($("searchInput").value||"").trim().toLowerCase();
+  let filtered = sortList(devices);
+  if(activeFilter!=="all") filtered = filtered.filter(d=>status(d).lvl===activeFilter);
+  if(q) filtered = filtered.filter(d=>(d.name||"").toLowerCase().includes(q));
+
+  const allList = $("allList");
+  allList.innerHTML="";
+  if(filtered.length===0){
+    $("allEmpty").style.display="block";
+  }else{
+    $("allEmpty").style.display="none";
+    filtered.forEach(d=>allList.appendChild(devCardHTML(d)));
+  }
+
+  // sort button label
+  const sm = settings.sortMode||"needsFirst";
+  $("sortBtn").textContent = sm==="needsFirst"?"↕ Urgência":sm==="recent"?"↕ Recentes":"↕ Nome";
+
+  // limit display
+  $("limitDisplay").textContent = (settings.defaultLimitDays||2)+"d";
+  $("inpLimit").value = settings.defaultLimitDays||2;
+
+  // keep add modal default days synced (only if empty or not focused)
+  if(document.activeElement !== $("inpDevDays")){
+    if(!$("inpDevDays").value) $("inpDevDays").value = settings.defaultLimitDays||2;
+  }
+}
+
+// ── ACTIONS ──
+window.addDevice = function(){
+  const n = ($("inpName").value||"").trim();
+  if(!n) return toast("Digite um nome.");
+  if(devices.some(d=>(d.name||"").toLowerCase()===n.toLowerCase())) return toast("Nome já existe.");
+
+  const ddRaw = ($("inpDevDays").value||"").trim();
+  const dd = ddRaw ? safeInt(ddRaw, null) : null;
+  if(ddRaw && (!dd || dd<1 || dd>60)) return toast("Dias deve ser 1–60.");
+
+  let lastTs = null;
+  const lastStr = ($("inpDevLast").value||"").trim();
+  if(lastStr){
+    const ts = Date.parse(lastStr+"T12:00:00");
+    if(isNaN(ts)) return toast("Data inválida.");
+    lastTs = ts;
+  }
+
+  const d = {id:uid(), name:n, createdAt:now(), lastChargeAt:lastTs, hist:[], limitDays: ddRaw ? dd : null};
+  if(lastTs) d.hist = [lastTs];
+
+  devices.push(d);
+  save(); toast("Adicionado ✅"); closeAddModal(); render();
+};
+
+function markNow(id,ts){
+  const d = devices.find(x=>x.id===id);
+  if(!d) return;
+  const t = ts ?? now();
+  d.lastChargeAt = t;
+  d.hist = (d.hist || []);
+  d.hist.unshift(t);
+  d.hist = d.hist.slice(0,50);
+  save(); toast("Registrado ⚡"); render();
+}
+
+function editDevice(id){
+  const d = devices.find(x=>x.id===id);
+  if(!d) return;
+
+  const newName = prompt("Novo nome:", d.name);
+  if(newName==null) return;
+  const nn = newName.trim();
+  if(!nn) return toast("Nome vazio.");
+  if(devices.some(x=>x.id!==id && (x.name||"").toLowerCase()===nn.toLowerCase())) return toast("Nome já existe.");
+
+  const cur = d.limitDays ?? "";
+  const newDays = prompt("Intervalo em dias (1–60). Deixe vazio para usar o padrão:", cur);
+  if(newDays==null) { d.name = nn; save(); toast("Atualizado ✏️"); return render(); }
+
+  const nds = String(newDays).trim();
+  let lim = null;
+  if(nds){
+    const v = safeInt(nds, null);
+    if(!v || v<1 || v>60) return toast("Dias deve ser 1–60.");
+    lim = v;
+  }
+
+  d.name = nn;
+  d.limitDays = lim;
+  save(); toast("Atualizado ✏️"); render();
+}
+
+function delDevice(id){
+  const d = devices.find(x=>x.id===id);
+  if(!d) return;
+  if(!confirm(`Excluir "${d.name}"?`)) return;
+  devices = devices.filter(x=>x.id!==id);
+  save(); toast("Excluído 🗑️"); render();
+}
+
+function clearHist(id){
+  const d = devices.find(x=>x.id===id);
+  if(!d) return;
+  if(!confirm(`Limpar histórico de "${d.name}"?`)) return;
+  d.hist = []; d.lastChargeAt = null;
+  save(); toast("Histórico limpo."); render();
+}
+
+window.applyLimit = function(){
+  const v = safeInt($("inpLimit").value, null);
+  if(!v || v<1 || v>60) return toast("Limite deve ser 1–60 dias.");
+  settings.defaultLimitDays = v;
+  save(); toast("Padrão aplicado ✅"); render();
+};
+
+window.exportData = function(){
+  if(devices.length===0) return toast("Nada para exportar.");
+  const blob = new Blob([JSON.stringify({devices,settings},null,2)],{type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href=url; a.download=`chargetrack-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  toast("Backup exportado 📤");
+};
+
+window.importData = function(e){
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    try{
+      const data = JSON.parse(r.result);
+      if(Array.isArray(data.devices)) devices = data.devices;
+      if(data.settings) settings = Object.assign(settings, data.settings);
+      migrate();
+      save(); toast("Importado ✅"); render();
+    }catch{ toast("Arquivo inválido."); }
+  };
+  r.readAsText(f);
+  e.target.value="";
+};
+
+window.resetAll = function(){
+  if(!confirm("Apagar TUDO? Esta ação não pode ser desfeita.")) return;
+  devices=[]; settings={defaultLimitDays:2,sortMode:"needsFirst"};
+  localStorage.removeItem(SK); localStorage.removeItem(SETK);
+  toast("Zerado 🗑️"); render();
+};
+
+window.cycleSort = function(){
+  const order = ["needsFirst","recent","name"];
+  const i = order.indexOf(settings.sortMode||"needsFirst");
+  settings.sortMode = order[(i+1)%order.length];
+  save();
+  const labels = {needsFirst:"Urgência",recent:"Recentes",name:"Nome"};
+  toast("Ordenando por: "+labels[settings.sortMode]);
+  render();
+};
+
+window.setFilter = function(f, el){
+  activeFilter = f;
+  document.querySelectorAll(".chip").forEach(c=>c.classList.remove("active"));
+  el.classList.add("active");
+  render();
+};
+
+// ── PAGE NAV ──
+window.switchPage = function(page, tabEl){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  $("page-"+page).classList.add("active");
+  if(tabEl) tabEl.classList.add("active");
+  currentPage = page;
+  $("fab").className = "fab"+(page==="settings"?" hidden":"");
+};
+
+// ── MODAL (ADD) ──
+window.openAddModal = function(){
+  $("addModal").classList.add("open");
+  $("inpDevDays").value = settings.defaultLimitDays || 2;
+  $("inpDevLast").value = "";
+  setTimeout(()=>$("inpName").focus(),250);
+};
+window.closeAddModal = function(){
+  $("addModal").classList.remove("open");
+  $("inpName").value="";
+  $("inpDevLast").value="";
+};
+window.closeOnOverlay = function(e){
+  if(e.target===$("addModal")) closeAddModal();
+};
+$("inpName").addEventListener("keydown",e=>{ if(e.key==="Enter") addDevice(); });
+
+// ── MODAL (DATE) ──
+function openDateModal(id){
+  const d = devices.find(x=>x.id===id);
+  if(!d) return;
+  dateTargetId = id;
+
+  const nowD = new Date();
+  const yyyy = nowD.getFullYear();
+  const mm = String(nowD.getMonth()+1).padStart(2,"0");
+  const dd = String(nowD.getDate()).padStart(2,"0");
+  const hh = String(nowD.getHours()).padStart(2,"0");
+  const mi = String(nowD.getMinutes()).padStart(2,"0");
+
+  $("dateModalSub").textContent = `"${d.name}" • Intervalo ${devLimitDays(d)}d`;
+  $("inpChargeDate").value = `${yyyy}-${mm}-${dd}`;
+  $("inpChargeTime").value = `${hh}:${mi}`;
+
+  $("dateModal").classList.add("open");
+  setTimeout(()=>$("inpChargeDate").focus(), 250);
+}
+window.closeDateModal = function(){
+  $("dateModal").classList.remove("open");
+  dateTargetId = null;
+};
+window.closeDateOnOverlay = function(e){
+  if(e.target===$("dateModal")) closeDateModal();
+};
+window.applyChargeDate = function(){
+  if(!dateTargetId) return closeDateModal();
+  const ds = ($("inpChargeDate").value||"").trim();
+  const ts = ($("inpChargeTime").value||"").trim() || "12:00";
+  if(!ds) return toast("Escolha uma data.");
+  const parsed = Date.parse(ds+"T"+ts+":00");
+  if(isNaN(parsed)) return toast("Data/hora inválida.");
+  markNow(dateTargetId, parsed);
+  closeDateModal();
+};
+
+// ── CLOCK ──
+setInterval(()=>{
+  const d = new Date();
+  $("clock").textContent = [d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,"0")).join(":");
+}, 250);
+
+// auto-render every minute
+setInterval(render, 60000);
+
+load();
+})();
+</script>
+</body>
+</html>
